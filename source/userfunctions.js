@@ -77,7 +77,10 @@ configureIosDevice = function(deviceName, commands) {
     commandsArray = commands.split("\n");
     device.enterCommand("!", "global");
     for (var command of commandsArray) {
-        device.enterCommand(command, "");
+        // The 3560-24PS ignores a command that changes mode while it is inside a sub-mode
+        // (e.g. vlan 50 straight after vlan 40). Asking for global mode first avoids that.
+        var startsMode = /^(interface|vlan\s+\d+|router|line|hostname)\b/i.test(command.trim());
+        device.enterCommand(command, startsMode ? "global" : "");
     }
     device.enterCommand("write memory", "enable");
 }
